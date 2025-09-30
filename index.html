@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Electron Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .controls {
+      background-color: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .message-area {
+      border: 1px solid #ddd;
+      padding: 15px;
+      min-height: 100px;
+      border-radius: 8px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      margin: 5px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    input, select {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    .status {
+      color: #666;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Electron Demo Application</h1>
+
+    <div class="controls">
+      <h3>Window Controls</h3>
+
+      <div>
+        <label for="title-input">Change Window Title:</label>
+        <input type="text" id="title-input" placeholder="Enter new title">
+        <button id="change-title-btn">Set Title</button>
+      </div>
+
+      <div>
+        <label for="window-size">Window Size:</label>
+        <select id="window-size">
+          <option value="800,600">800x600 (Default)</option>
+          <option value="1024,768">1024x768</option>
+          <option value="1280,720">1280x720</option>
+        </select>
+        <button id="resize-btn">Resize Window</button>
+      </div>
+    </div>
+
+    <div class="message-area">
+      <h3>Status Messages</h3>
+      <div id="messages" class="status">
+        Welcome to Electron Demo! Try using the controls above.
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+
+    console.log("------------------------");
+    console.log(window);
+
+    // 从预加载脚本获取暴露的API
+    // const { electronAPI } = window;
+
+    // DOM元素
+    const titleInput = document.getElementById('title-input');
+    const changeTitleBtn = document.getElementById('change-title-btn');
+    const windowSizeSelect = document.getElementById('window-size');
+    const resizeBtn = document.getElementById('resize-btn');
+    const messagesDiv = document.getElementById('messages');
+
+    // 添加消息到消息区域
+    function addMessage(message) {
+      const timestamp = new Date().toLocaleTimeString();
+      messagesDiv.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    // 更改窗口标题
+    changeTitleBtn.addEventListener('click', () => {
+      const newTitle = titleInput.value.trim();
+      if (newTitle) {
+        electronAPI.changeTitle(newTitle);
+        titleInput.value = '';
+      }
+    });
+
+    // 调整窗口大小
+    resizeBtn.addEventListener('click', () => {
+      console.log("=========");
+      const [width, height] = windowSizeSelect.value.split(',').map(Number);
+      electronAPI.resizeWindow(width, height);
+    });
+
+    // 监听主进程发送的事件
+    electronAPI.onTitleChanged((message) => {
+      addMessage(message);
+    });
+
+    electronAPI.onWindowResized((message) => {
+      addMessage(message);
+    });
+
+    electronAPI.onFileOpened((filePath) => {
+      addMessage(`File opened: ${filePath}`);
+    });
+
+    // 初始化消息
+    addMessage('Application started successfully');
+  </script>
+</body>
+</html>
